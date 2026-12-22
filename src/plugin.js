@@ -209,7 +209,7 @@ class InvokletMarkdown extends Plugin {
             }
             const text = view.editor.getValue();
             const parsed = policy.inspect(text);
-            const yaml = parsed ? text.slice(0, parsed.locks[0].to).replace(/^---[^\n]*\n/, "").replace(/---[ \t]*\r?\n?$/, "") : null;
+            const yaml = parsed?.yaml ?? null;
             if (summary.dataset.yaml === (yaml ?? "INVALID")) return;
             summary.dataset.yaml = yaml ?? "INVALID";
             const content = summary.lastElementChild;

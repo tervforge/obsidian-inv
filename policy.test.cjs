@@ -42,6 +42,17 @@ test('CRLF and VB supported; literal YAML unchanged', () => {
  assert.ok(edit(vb,a,a+5,'New title'));
  assert.equal(inspect(vb).signature[0],vb.slice(0,vb.indexOf('# Title')));
 });
+test('UTF-8 BOM scripts keep editable code and protected front matter', () => {
+ for (const language of ['csharp', 'vb']) {
+  const text = '\uFEFF' + doc.replaceAll('csharp', language).replaceAll('\n', '\r\n');
+  const parsed = inspect(text);
+  assert.ok(parsed);
+  assert.equal(parsed.yaml, 'language: ' + language + '\r\nkind: Statements\r\n');
+  assert.deepEqual(parsed.locks[0], { from: 0, to: text.indexOf('# Title') });
+  assert.equal(edit(text, 0, 1, ''), false);
+  assert.ok(edit(text, parsed.codeStart, parsed.codeEnd, 'newCode\r\n'));
+ }
+});
 test('invalid/unclosed input is read-only', () => {
  for(const text of ['hello', '---\nlanguage: csharp\n', doc.replace(/```\n\nMore/, '\n\nMore')])
   assert.equal(edit(text,text.length,text.length,'x'),false);
