@@ -1,7 +1,8 @@
 # Invoklet Markdown 0.4.0
 
 Version 0.4.0 registers `.inv` files for Invoklet 0.10.1 and later. Rename existing `.rpad`
-scripts to `.inv`; their Markdown/YAML contents do not change. This release uses the plugin ID
+scripts to `.inv`; their Markdown/YAML contents do not change. The plugin also recognizes scripts
+saved with a UTF-8 BOM. This release uses the plugin ID
 `invoklet-markdown`: disable the old RunPad Markdown plugin before installing the new folder.
 
 View your [Invoklet](https://github.com/tervforge/invoklet) scripts in Obsidian. The plugin opens

@@ -8,11 +8,12 @@ function inspect(text) {
     while ((m = re.exec(text)) && m[0]) {
         lines.push({ from: m.index, to: re.lastIndex, raw: m[0], value: m[0].replace(/\r?\n$/, "").trimEnd() });
     }
-    if (lines[0]?.value !== "---") return null;
+    if (lines[0]?.value.replace(/^\uFEFF/, "") !== "---") return null;
     const end = lines.findIndex((line, i) => i > 0 && line.value === "---");
     if (end < 0) return null;
     const yamlEnd = lines[end].to;
-    const languageMatch = text.slice(lines[0].to, lines[end].from).match(/^language\s*:\s*(?:["']?)(csharp|vb)(?:["']?)[ \t]*(?:#.*)?$/im);
+    const yaml = text.slice(lines[0].to, lines[end].from);
+    const languageMatch = yaml.match(/^language\s*:\s*(?:["']?)(csharp|vb)(?:["']?)[ \t]*(?:#.*)?$/im);
     const language = (languageMatch?.[1] || "csharp").toLowerCase();
     // Match Invoklet's line-based run fence rules, rather than interpreting arbitrary code blocks.
     const runs = lines.filter((line, i) => i > end && /^```(?:csharp|vb)\s+run$/i.test(line.value));
@@ -23,7 +24,7 @@ function inspect(text) {
     return {
         locks: [{ from: 0, to: yamlEnd }, { from: open.from, to: open.to }, { from: close.from, to: close.to }],
         signature: [text.slice(0, yamlEnd), open.raw, close.raw],
-        codeStart: open.to, codeEnd: close.from
+        yaml, codeStart: open.to, codeEnd: close.from
     };
 }
 // Functions below accept an optional result of inspect(text) to avoid re-parsing
